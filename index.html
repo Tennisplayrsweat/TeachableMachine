@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Picasso AI Classifier</title>
+
+    <style>
+        body {
+            background: linear-gradient(to right, #174b91, #d98696);
+            color: white;
+            text-align: center;
+            font-family: Arial;
+        }
+
+        h1 {
+            font-size: 45px;
+        }
+
+        input {
+            padding: 15px;
+            margin: 15px;
+        }
+
+        img {
+            max-width: 300px;
+            border-radius: 10px;
+        }
+
+        progress {
+            width: 300px;
+            height: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Picasso AI Classifier</h1>
+    <h2>Blue Period vs. Rose Period</h2>
+
+    <p>Upload a Picasso painting and let AI identify its period!</p>
+
+    <input type="file" accept="image/*" onchange="predict(event)">
+
+    <br>
+
+    <img id="preview">
+
+    <div id="results"></div>
+
+    <h2>Blue Period (1901–1904)</h2>
+    <p>Blue colors, sadness and loneliness.</p>
+
+    <h2>Rose Period (1904–1906)</h2>
+    <p>Warm colors, pink tones and circus performers.</p>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+    <script>
+        const URL = "https://teachablemachine.withgoogle.com/models/v5e_xltJG/";
+
+        let model;
+
+        async function predict(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const img = document.getElementById("preview");
+            const results = document.getElementById("results");
+
+            results.innerHTML = "Loading...";
+
+            try {
+                if (!model) {
+                    model = await tmImage.load(
+                        URL + "model.json",
+                        URL + "metadata.json"
+                    );
+                }
+
+                img.src = window.URL.createObjectURL(file);
+                await img.decode();
+
+                const predictions = await model.predict(img);
+
+                results.innerHTML = "";
+
+                for (let p of predictions) {
+                    let percent = (p.probability * 100).toFixed(1);
+
+                    results.innerHTML += `
+                        <h3>${p.className}: ${percent}%</h3>
+                        <progress value="${percent}" max="100"></progress>
+                    `;
+                }
+            } catch (error) {
+                results.innerHTML = "Unable to load model.";
+            }
+        }
+    </script>
+
+</body>
+</html>
